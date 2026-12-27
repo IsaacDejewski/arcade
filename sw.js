@@ -1,5 +1,5 @@
 /* Keeps the whole arcade on the device, so it opens without internet. A new version waits until the player taps Update. */
-const VERSION = '503ebfcd9b6f', CACHE = 'isaacs-arcade-' + VERSION, HOME = new URL('./', self.location).href;
+const VERSION = '93184efb1b24', CACHE = 'isaacs-arcade-' + VERSION, HOME = new URL('./', self.location).href;
 const FILES = ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => e.waitUntil((async () => {
   const page = await fetch(HOME + '?v=' + VERSION, { cache: 'reload' }), text = await page.clone().text();
