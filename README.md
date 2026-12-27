@@ -1,4 +1,4 @@
-# Isaac's Arcade
+# Isaac and Kai's Arcade
 
 A retro arcade room full of small games, in one web page. Swipe to a cabinet and press Play.
 

@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Isaac's Arcade</title>
-<meta name="description" content="Isaac's Arcade is a retro arcade room in the browser. Swipe between glowing arcade cabinets and play Lumiduct, Tabbynook, Scrubbly, Cozy Clutter, Sudoku, Rinse County, Popkind, Minesweeper, Glaze Parade and Duck Marsh. Runs on phones, tablets and computers, with touch and keyboard controls.">
+<title>Isaac and Kai's Arcade</title>
+<meta name="description" content="Isaac and Kai's Arcade is a retro arcade room in the browser. Swipe between glowing arcade cabinets and play Lumiduct, Tabbynook, Scrubbly, Cozy Clutter, Sudoku, Rinse County, Popkind, Minesweeper, Glaze Parade and Duck Marsh. Runs on phones, tablets and computers, with touch and keyboard controls.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07050f">
 <meta name="robots" content="noindex">
-<meta name="arcade-version" content="b1b2e722c1e6">
-<meta name="arcade-name" content="Version 6.1">
+<meta name="arcade-version" content="a964a662048a">
+<meta name="arcade-name" content="Version 6.2">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -123,7 +123,7 @@ dialog{color:var(--ink);background:#181029;border:1.5px solid rgba(255,244,227,.
 </defs></svg>
 
 <main id="menu">
-  <h1 class="sr">Isaac’s Arcade</h1>
+  <h1 class="sr">Isaac and Kai’s Arcade</h1>
   <canvas id="room" aria-hidden="true"></canvas>
   <div id="flat" aria-hidden="true" hidden></div>
   <div id="signBox" aria-hidden="true"></div>
@@ -1040,12 +1040,11 @@ const Cabinet = (() => {
 const Scenery = (() => {
   const { TAU, lin, rad, dot, fill, line, poly, put, letters, rr, star, canvas, rng, mix, rgba } = Kit;
   /* One continuous glass tube per letter, drawn in a 60 x 100 box. */
-  const TUBE = { I: 'M30 0V100', S: 'M57 17Q50 0 29 0Q3 0 3 25Q3 45 29 50Q58 55 58 76Q58 100 29 100Q8 100 1 82', A: 'M0 100V34Q0 0 30 0Q60 0 60 34V100M0 64H60', C: 'M59 24Q54 0 30 0Q0 0 0 36V64Q0 100 30 100Q54 100 59 76', "'": 'M30 -2L26 24', R: 'M0 100V0H32Q59 0 59 27Q59 53 32 53H0M27 53L60 100', D: 'M0 0V100H24Q60 100 60 62V38Q60 0 24 0Z', E: 'M57 0H0V100H57M0 49H46' };
+  const TUBE = { I: 'M30 0V100', S: 'M57 17Q50 0 29 0Q3 0 3 25Q3 45 29 50Q58 55 58 76Q58 100 29 100Q8 100 1 82', A: 'M0 100V34Q0 0 30 0Q60 0 60 34V100M0 64H60', C: 'M59 24Q54 0 30 0Q0 0 0 36V64Q0 100 30 100Q54 100 59 76', "'": 'M30 -2L26 24', R: 'M0 100V0H32Q59 0 59 27Q59 53 32 53H0M27 53L60 100', D: 'M0 0V100H24Q60 100 60 62V38Q60 0 24 0Z', E: 'M57 0H0V100H57M0 49H46', K: 'M0 0V100M56 0L2 57M21 40L60 100', '&': 'M60 100L15 37Q4 21 13 8Q22 -2 34 3Q48 13 36 31Q30 39 16 49Q0 61 3 80Q8 100 29 100Q55 98 58 56' };
   const SIGN = { w: 1000, h: 330, top: '#ff3f73', main: '#2be4f2', bars: '#ffb12b' };
   const tubes = g => {
-    const out = [], run = (s, x, y, cap, wide, gap, tag) => { for (const ch of s) { const w = ch === 'I' ? wide * .3 : ch === "'" ? wide * .24 : wide, p = new Path2D(), m = new DOMMatrix().translate(ch === 'I' || ch === "'" ? x + w / 2 - wide / 2 : x, y).scale(wide / 60, cap / 100); p.addPath(new Path2D(TUBE[ch]), m); out.push({ ch, tag, p }); x += w + gap; } };
-    run("ISAAC'S", 252, 24, 78, 60, 24, 'top'); run('ARCADE', 84, 146, 146, 108, 37, 'main');
-    for (const [s, x0] of [[1, 84], [-1, 916]]) [[128, 30], [102, 58], [76, 86]].forEach(([l, y]) => { const p = new Path2D(); p.moveTo(x0, y); p.lineTo(x0 + s * l, y); out.push({ ch: '-', tag: 'bars', p }); });
+    const out = [], run = (s, x, y, cap, wide, gap, tag) => { for (const ch of s) { if (ch === ' ') { x += gap * 1.2; continue; } const w = ch === 'I' ? wide * .3 : ch === "'" ? wide * .24 : wide, p = new Path2D(), m = new DOMMatrix().translate(ch === 'I' || ch === "'" ? x + w / 2 - wide / 2 : x, y).scale(wide / 60, cap / 100); p.addPath(new Path2D(TUBE[ch]), m); out.push({ ch, tag: ch === '&' ? 'bars' : tag, p }); x += w + gap; } };
+    run("ISAAC & KAI'S", 104, 24, 78, 60, 22, 'top'); run('ARCADE', 84, 146, 146, 108, 37, 'main');
     return out;
   };
   const glow = (g, p, c, w) => { g.lineCap = g.lineJoin = 'round'; g.save(); g.shadowColor = c; g.strokeStyle = rgba(c, .5); for (const [b, k] of [[70, 1.4], [34, 1.2], [14, 1]]) { g.shadowBlur = b; g.lineWidth = w * k; g.stroke(p); } g.restore(); g.strokeStyle = c; g.lineWidth = w; g.stroke(p); g.strokeStyle = Kit.shade(c, .55); g.lineWidth = w * .62; g.stroke(p); g.strokeStyle = '#ffffff'; g.lineWidth = w * .3; g.stroke(p); };
@@ -18068,7 +18067,7 @@ window.glazeParade = { App, Play, Store, DO, LEVELS, Rules, MapView, ShopView, S
 </head>
 <body><main>
 <header><div class="brand"><span>◆</span> RETRO / ARCADE</div><div class="tag">COLECOVISION-INSPIRED • 16-COLOR</div></header>
-<section class="cabinet" aria-label="Duck Hunt game">
+<section class="cabinet" aria-label="Duck Marsh game">
 <div class="bezel" id="bezel"><canvas id="screen" width="256" height="192" tabindex="0" aria-label="Duck Marsh playing field. Move pointer or arrow keys to aim, click or press Space to shoot."></canvas><div class="scan" id="scan"></div>
 <div class="menu" id="menu"><div class="eyebrow" id="eyebrow">A RETRO SHOOTING GAME</div><h1 class="logo" id="logo">DUCK<span>HUNT</span></h1><div class="subtitle" id="subtitle">SELECT GAME MODE</div><div class="menu-buttons" id="menuButtons"><button class="primary" data-mode="single">A · ONE DUCK</button><button data-mode="double">B · TWO DUCKS</button><button data-mode="clay">C · CLAY PIGEONS</button></div><p class="menu-note" id="menuNote">POINT &amp; SHOOT • 3 SHOTS PER FLIGHT<br>10 TARGETS PER ROUND</p></div></div>
 <div class="controls"><div class="indicator"><span class="light"></span><span id="status">READY</span></div><div class="buttons"><button id="pause">Pause</button><button id="sound" aria-pressed="true">Sound: on</button><button id="crt" aria-pressed="true">CRT: on</button><button id="full">Fullscreen</button><button id="home">Menu</button></div></div>
