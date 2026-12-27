@@ -7,8 +7,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07050f">
 <meta name="robots" content="noindex">
-<meta name="arcade-version" content="0b9b1a842b02">
-<meta name="arcade-name" content="Version 5">
+<meta name="arcade-version" content="503ebfcd9b6f">
+<meta name="arcade-name" content="Version 5.1">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1170,7 +1170,7 @@ const Flat = (() => {
     const build = (btn, game) => { const f = document.createElement('span'); f.className = 'face'; f.append(game ? front(game) : cover()); let pic = null, show = null, g = null; if (game) { pic = canvas(320, 240); pic.className = 'pic'; g = pic.getContext('2d'); show = Cabinet.art(game).make(); for (let t = 0; t < 2.4; t += 1 / 12) show.screen(g, t); f.append(pic); } const dim = document.createElement('span'); dim.className = 'shade'; f.append(dim); btn.append(f); return { f, pic, show, g, dim, clock: 2.4, at: 2.4 }; };
     return {
       resize() {}, drop() { rail.querySelectorAll('.face').forEach(n => n.remove()); faces.clear(); host.replaceChildren(); host.hidden = true; }, reset() { rail.querySelectorAll('.face').forEach(n => n.remove()); faces.clear(); },
-      draw(v) { const btns = rail.children, mid = Math.round(v.p), s = v.sign; neon.style.cssText = `left:${s.x}px;top:${s.y}px;width:${s.w}px;opacity:${mix(.4, 1, (v.flick[0] + v.flick[1]) / 2)}`; back.style.backgroundPosition = `calc(50% - ${v.p * 40}px) 0`; rug.style.backgroundPosition = `${-v.p * v.step * .9}px 0`; let made = 0;
+      draw(v) { const btns = rail.querySelectorAll('.cab'), mid = Math.round(v.p), s = v.sign; neon.style.cssText = `left:${s.x}px;top:${s.y}px;width:${s.w}px;opacity:${mix(.4, 1, (v.flick[0] + v.flick[1]) / 2)}`; back.style.backgroundPosition = `calc(50% - ${v.p * 40}px) 0`; rug.style.backgroundPosition = `${-v.p * v.step * .9}px 0`; let made = 0;
         for (let i = Math.max(0, mid - 2); i <= Math.min(v.games.length, mid + 2); i++) { const b = btns[i]; if (!b) continue; let q = faces.get(b); if (!q) { if (v.hold || made && !v.eager) continue; made++; q = build(b, v.games[i]); faces.set(b, q); } const o = Math.abs(i - v.p), e = smooth(Math.min(1, o)); q.f.style.transform = `translateX(-50%) scale(${mix(1, .8, e)})`; q.dim.style.opacity = mix(0, .5, e) + (1 - v.bright) * .4; if (q.show) { const l = v.live(i, o); if (l > 0) { q.clock += v.dt * l; if (q.clock - q.at > .06) { q.at = q.clock; q.show.screen(q.g, q.clock); } } if (i === mid) { q.pic.style.opacity = v.power < .3 ? 0 : 1; q.pic.style.filter = v.power < .6 && v.power >= .3 ? 'brightness(3)' : ''; } } }
         const z = v.zoom, r = v.rect, cx = r.x + r.w / 2, cy = r.y + r.h * .32, k = 1 + z * z * (Math.max(innerWidth / (r.h * .3), innerHeight / (r.h * .22)) - 1), dx = (innerWidth / 2 - cx) * z, dy = (innerHeight / 2 - cy) * z; for (const n of [host, rail]) { const b = n === rail ? [cx - r.x, cy - r.y] : [cx, cy]; n.style.transformOrigin = `${b[0]}px ${b[1]}px`; n.style.transform = z > 0 ? `translate(${dx}px,${dy}px) scale(${k})` : ''; } return made === 0; }
     };
@@ -1254,7 +1254,7 @@ const Arcade = (() => {
   const WAY = { landscape: 'Best sideways', portrait: 'Best upright', any: 'Plays either way up' };
 
   /* ---- state ---- */
-  let mode = 'menu', view = 'row', stage = null, flat = false, quality = 3, locked = false, cur = 0, step = 240, raf = 0, last = 0, moved = 0, slow = 0, born = 0, anim = null, glide = null, open = null, attract = false, attractAt = 0, idleAt = now(), rebuilt = 0, mouse = 0, look = 0;
+  let mode = 'menu', view = 'row', stage = null, flat = false, quality = 3, locked = false, cur = 0, step = 240, raf = 0, last = 0, moved = 0, slow = 0, crawl = 0, born = 0, anim = null, glide = null, open = null, attract = false, attractAt = 0, idleAt = now(), mouse = 0, look = 0; const losses = [];
   const filter = { kind: 'all', q: '' }; let shown = GAMES.slice();
   const V = { t: 0, dt: 0, p: 0, games: shown, q: 3, step, rect: { x: 0, y: 100, w: 300, h: 300 }, sign: { x: 0, y: 0, w: 300, h: 99 }, zoom: 0, sway: 0, turn: -.26, bright: 0, power: 1, burst: 0, flick: [0, 0, 0], sweep: 0, coin: null, spark: 0, eager: false, hold: true, still: false,
     live: (i, a) => still() || mode === 'launching' && V.power < .3 ? 0 : a < .6 ? 1 : attract ? .8 : V.q >= 3 && a < 1.6 ? .5 : 0,
@@ -1265,11 +1265,11 @@ const Arcade = (() => {
   const setStage = () => { if (!flat) { try { stage = Room.create($('room'), { onLost: () => setTimeout(revive, 60) }); } catch (e) { console.warn('3D view unavailable:', e.message); stage = null; } } if (!stage) goFlat(); };
   const goFlat = () => { flat = true; const old = stage; stage = null; if (old) try { old.drop(); } catch (e) {} $('room').hidden = true; stage = Flat.create($('flat'), rail); layout(); wake(); };
   /* Phones sometimes take the graphics away while a game is open. Rebuild on a fresh canvas. */
-  const revive = () => { if (flat) return; if (++rebuilt > 4) return goFlat(); const c = $('room').cloneNode(false); $('room').replaceWith(c); stage = null; setStage(); layout(); wake(); };
+  const revive = () => { if (flat) return; losses.push(now()); if (losses.length > 4 && now() - losses[losses.length - 5] < 30000) return goFlat(); const c = $('room').cloneNode(false); $('room').replaceWith(c); stage = null; setStage(); layout(); wake(); };
   const layout = () => { const r = $('slot').getBoundingClientRect(), n = $('signBox').getBoundingClientRect(), h = Math.max(150, r.height), s = h / 1.93; Object.assign(V.rect, { x: r.left, y: r.top, w: r.width, h }); const aside = matchMedia('(orientation:landscape) and (max-height:520px)').matches; Object.assign(V.sign, { x: n.left, y: n.top, w: aside ? 0 : n.width, h: n.height }); if (aside && !$('signBox').firstChild) $('signBox').append(Scenery.sign(.7)); $('signBox').classList.toggle('dom', aside); if (!aside) $('signBox').replaceChildren(); step = V.step = Math.max(90, Math.round(Room.STEP * s)); rail.style.setProperty('--step', step + 'px'); rail.style.setProperty('--pad', Math.max(0, (r.width - step) / 2) + 'px'); V.q = prefs.low ? Math.min(1, quality) : quality; if (stage) stage.resize(innerWidth, innerHeight, dprFor(V.q), s); jump(cur); wake(); };
   const asleep = () => document.hidden || mode === 'playing' || view === 'grid' && !anim;
   const wake = () => { if (!raf && !asleep()) { last = 0; raf = requestAnimationFrame(loop); } };
-  const govern = (gap, busy) => { if (locked || flat || V.t < 1.6) return; const want = busy ? 16.7 : prefs.low ? 50 : 33.4; slow = gap > want * 1.9 ? slow + (gap > 90 ? 3 : 1) : Math.max(0, slow - .34); if (slow > 16) { slow = 0; if (V.q <= 0) return goFlat(); quality = V.q - 1; layout(); } };
+  const govern = (gap, busy) => { if (locked || flat || V.t < 1.6) return; const want = busy ? 16.7 : prefs.low ? 50 : 33.4; /* phones in battery saver draw 30 frames a second on purpose: that is not slow */ slow = gap > Math.max(want * 1.9, 46) ? slow + (gap > 90 ? 3 : 1) : Math.max(0, slow - .34); crawl = V.q <= 0 && gap > 140 ? crawl + 1 : Math.max(0, crawl - .5); if (crawl > 24) return goFlat(); if (slow > 16) { slow = 0; if (V.q > 0) { quality = V.q - 1; layout(); } } };
   const flicker = (t, calmNow) => { if (calmNow) return [1, 1, 1]; const on = t < .15 ? 0 : t < 1.05 ? (Math.sin(t * 61) + Math.sin(t * 37) > .2 - t ? .9 : .12) : 1, buzz = Math.sin(t * 1.7) + Math.sin(t * 2.9 + 1) + Math.sin(t * .37) > 2.2; return [(t < .35 ? 0 : on) * (.97 + .03 * Math.sin(t * 13)), on * (.97 + .03 * Math.sin(t * 9 + 1)), on * (buzz ? (Math.random() < .5 ? .14 : .8) : .97 + .03 * Math.sin(t * 23))]; };
   const loop = ts => {
     raf = 0; if (asleep() || !stage) return; raf = requestAnimationFrame(loop); const busy = !!(anim || glide || ts - moved < 500 || attract || V.t < 1.4), gap = last ? ts - last : 17; if (!busy && gap < (prefs.low ? 46 : 29)) return;
